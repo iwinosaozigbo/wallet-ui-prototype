@@ -2,19 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cards" />
+  <meta name="theme-color" content="#07080c" />
+  <link rel="manifest" href="manifest.json" />
   <title>Card Stack UI Prototype</title>
   <style>
     :root {
-      --bg: #0b0c10;
-      --surface: #15171e;
-      --surface-2: #1e212b;
+      --bg: #07080c;
+      --surface: #12141c;
+      --surface-2: #1b1e29;
+      --surface-border: rgba(255, 255, 255, 0.08);
       --text: #f5f7fa;
-      --muted: #8f96a3;
+      --muted: #8b93a5;
       --accent: #4f8cff;
-      --radius-card: 20px;
-      --card-height: 210px;
-      --stack-offset: 56px;
+      --positive: #34d399;
+      --radius-card: 22px;
+      --card-height: 214px;
+      --stack-offset: 58px;
     }
 
     * {
@@ -24,21 +32,31 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    html, body {
       background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
       display: flex;
       justify-content: center;
       overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(79, 140, 255, 0.16), transparent 70%),
+        radial-gradient(ellipse 60% 35% at 85% 15%, rgba(155, 59, 118, 0.1), transparent 65%);
     }
 
     .app {
       width: 100%;
       max-width: 430px;
       min-height: 100dvh;
-      padding: 20px 18px 40px;
+      padding-top: max(20px, env(safe-area-inset-top));
+      padding-right: max(18px, env(safe-area-inset-right));
+      padding-bottom: max(36px, env(safe-area-inset-bottom));
+      padding-left: max(18px, env(safe-area-inset-left));
       display: flex;
       flex-direction: column;
       position: relative;
@@ -49,7 +67,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
     .title-group {
@@ -59,9 +77,9 @@
     }
 
     .header h1 {
-      font-size: 30px;
+      font-size: 32px;
       font-weight: 700;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.7px;
     }
 
     .demo-badge {
@@ -69,11 +87,12 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 4px 8px;
+      padding: 4px 9px;
       border-radius: 999px;
-      background: rgba(79, 140, 255, 0.16);
-      color: #8ab4ff;
-      border: 1px solid rgba(79, 140, 255, 0.3);
+      background: rgba(79, 140, 255, 0.14);
+      color: #8eb7ff;
+      border: 1px solid rgba(79, 140, 255, 0.28);
+      backdrop-filter: blur(8px);
     }
 
     .header-actions {
@@ -82,16 +101,21 @@
     }
 
     .icon-btn {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      border: none;
-      background: var(--surface-2);
+      border: 1px solid var(--surface-border);
+      background: rgba(27, 30, 41, 0.85);
       color: var(--text);
       display: grid;
       place-items: center;
       cursor: pointer;
+      backdrop-filter: blur(10px);
       transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(38, 42, 57, 0.95);
     }
 
     .icon-btn:active {
@@ -102,8 +126,8 @@
     .stack-container {
       position: relative;
       width: 100%;
-      transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-      margin-bottom: 24px;
+      transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      margin-bottom: 22px;
     }
 
     .card {
@@ -112,44 +136,99 @@
       right: 0;
       height: var(--card-height);
       border-radius: var(--radius-card);
-      padding: 22px;
+      padding: 22px 24px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
       user-select: none;
       transition:
-        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.32s ease,
         box-shadow 0.35s ease,
         filter 0.3s ease;
-      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45), 0 12px 30px rgba(0, 0, 0, 0.4);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+        0 -8px 26px rgba(0, 0, 0, 0.48),
+        0 16px 36px rgba(0, 0, 0, 0.48);
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.15);
     }
 
+    /* Specular highlight & metallic micro-texture */
     .card::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.22), transparent 55%);
+      background:
+        radial-gradient(circle at 86% 14%, rgba(255, 255, 255, 0.26), transparent 52%),
+        radial-gradient(circle at 12% 92%, rgba(255, 255, 255, 0.1), transparent 48%),
+        repeating-linear-gradient(
+          115deg,
+          rgba(255, 255, 255, 0.018) 0px,
+          rgba(255, 255, 255, 0.018) 1px,
+          transparent 1px,
+          transparent 3px
+        );
       pointer-events: none;
     }
 
-    /* Fictional Card Themes */
+    .card.is-frozen {
+      filter: saturate(0.35) brightness(0.88);
+    }
+
+    .frozen-pill {
+      display: none;
+      position: absolute;
+      top: 18px;
+      right: 54px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(125, 211, 252, 0.2);
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      color: #e0f2fe;
+      backdrop-filter: blur(8px);
+      z-index: 2;
+    }
+
+    .card.is-frozen .frozen-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Fictional Card Themes (Mesh Gradients) */
     .card--nova {
-      background: linear-gradient(135deg, #1b2a4a 0%, #2b5876 50%, #4e4376 100%);
+      background:
+        radial-gradient(at 15% 20%, rgba(96, 165, 250, 0.42), transparent 55%),
+        radial-gradient(at 88% 85%, rgba(129, 140, 248, 0.35), transparent 55%),
+        linear-gradient(135deg, #12213d 0%, #23476b 48%, #3c3468 100%);
     }
 
     .card--obsidian {
-      background: linear-gradient(135deg, #1a1a1d 0%, #2d2f36 55%, #121316 100%);
+      background:
+        radial-gradient(at 82% 18%, rgba(255, 255, 255, 0.12), transparent 50%),
+        radial-gradient(at 15% 88%, rgba(148, 163, 184, 0.12), transparent 55%),
+        linear-gradient(135deg, #141519 0%, #272a32 52%, #0e0f13 100%);
     }
 
     .card--aurora {
-      background: linear-gradient(135deg, #0f4c5c 0%, #1b7f79 50%, #2a9d8f 100%);
+      background:
+        radial-gradient(at 18% 18%, rgba(45, 212, 191, 0.38), transparent 55%),
+        radial-gradient(at 86% 82%, rgba(56, 189, 248, 0.3), transparent 55%),
+        linear-gradient(135deg, #0b3c49 0%, #156d6b 50%, #238c82 100%);
     }
 
     .card--solaris {
-      background: linear-gradient(135deg, #5f2c82 0%, #9b3b76 55%, #d46a6a 100%);
+      background:
+        radial-gradient(at 20% 20%, rgba(244, 114, 182, 0.38), transparent 55%),
+        radial-gradient(at 85% 80%, rgba(251, 146, 60, 0.32), transparent 55%),
+        linear-gradient(135deg, #4b216b 0%, #89326b 52%, #c35b5f 100%);
     }
 
     .card-top {
@@ -159,27 +238,45 @@
       z-index: 1;
     }
 
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-emblem {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
     .brand-name {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      opacity: 0.95;
+      opacity: 0.97;
+      line-height: 1.15;
     }
 
     .card-tier {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
       opacity: 0.72;
       margin-top: 2px;
     }
 
     .contactless {
-      width: 24px;
-      height: 24px;
-      opacity: 0.8;
+      width: 22px;
+      height: 22px;
+      opacity: 0.78;
     }
 
     .card-middle {
@@ -189,21 +286,37 @@
       z-index: 1;
     }
 
+    /* Refined EMV Chip */
     .chip {
-      width: 38px;
-      height: 28px;
+      width: 40px;
+      height: 29px;
       border-radius: 6px;
-      background: linear-gradient(135deg, #f3d078, #c89b3c);
+      background: linear-gradient(135deg, #f8df94 0%, #d4a644 55%, #b8882c 100%);
       position: relative;
-      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.22),
+        0 2px 6px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+
+    .chip::before {
+      content: "";
+      position: absolute;
+      inset: 6px 9px;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      border-radius: 3px;
     }
 
     .chip::after {
       content: "";
       position: absolute;
-      inset: 5px 8px;
-      border: 1px solid rgba(0, 0, 0, 0.22);
-      border-radius: 3px;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.2);
+      box-shadow: 0 -6px 0 rgba(0, 0, 0, 0.14), 0 6px 0 rgba(0, 0, 0, 0.14);
     }
 
     .card-bottom {
@@ -215,7 +328,7 @@
 
     .card-number {
       font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-      font-size: 14px;
+      font-size: 13.5px;
       letter-spacing: 0.12em;
       opacity: 0.9;
     }
@@ -226,27 +339,33 @@
 
     .card-balance-label {
       font-size: 10px;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      opacity: 0.7;
+      letter-spacing: 0.09em;
+      opacity: 0.72;
+      margin-bottom: 2px;
     }
 
     .card-balance {
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 700;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.4px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
     }
 
-    /* Details Panel (shown when a card is selected) */
+    /* Details Panel */
     .details-panel {
-      background: var(--surface);
-      border-radius: 18px;
+      background: rgba(18, 20, 28, 0.92);
+      border-radius: 20px;
       padding: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--surface-border);
+      backdrop-filter: blur(16px);
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(14px);
       pointer-events: none;
-      transition: opacity 0.3s ease, transform 0.3s ease;
+      transition: opacity 0.32s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
     }
 
     .details-panel.visible {
@@ -265,17 +384,57 @@
     .details-header h2 {
       font-size: 16px;
       font-weight: 600;
+      letter-spacing: -0.2px;
     }
 
     .close-btn {
       background: var(--surface-2);
       color: var(--text);
-      border: none;
-      padding: 6px 12px;
+      border: 1px solid var(--surface-border);
+      padding: 6px 14px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .close-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .action-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--surface-border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .action-pill:active {
+      transform: scale(0.97);
+    }
+
+    .action-pill.active {
+      background: rgba(79, 140, 255, 0.16);
+      border-color: rgba(79, 140, 255, 0.45);
+      color: #a5c6ff;
     }
 
     .tx-list {
@@ -288,13 +447,29 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 10px;
+      padding-bottom: 11px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     .tx-item:last-child {
       border-bottom: none;
       padding-bottom: 0;
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tx-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .tx-title {
@@ -311,14 +486,50 @@
     .tx-amount {
       font-size: 14px;
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tx-amount.positive {
+      color: var(--positive);
     }
 
     .hint {
       text-align: center;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12.5px;
       margin-top: auto;
       padding-top: 20px;
+      letter-spacing: 0.01em;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      background: rgba(24, 27, 37, 0.94);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 100;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
   </style>
 </head>
@@ -345,25 +556,62 @@
         <h2 id="detailsTitle">Recent Activity</h2>
         <button class="close-btn" id="closeDetailsBtn">Done</button>
       </div>
+      <div class="quick-actions">
+        <button class="action-pill" id="freezeBtn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/>
+          </svg>
+          <span id="freezeBtnLabel">Freeze Card</span>
+        </button>
+        <button class="action-pill" id="copyLast4Btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span>Copy Last 4</span>
+        </button>
+      </div>
       <div class="tx-list" id="txList"></div>
     </section>
 
     <p class="hint" id="hintText">Tap any card to inspect • Fictional placeholder data</p>
   </main>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
+    const brandEmblems = {
+      nova: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"/></svg>`,
+      obsidian: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 20 8 20 16 12 21 4 16 4 8 12 3"/></svg>`,
+      aurora: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M2 12h20"/></svg>`,
+      solaris: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>`
+    };
+
+    const txIcons = {
+      coffee: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>`,
+      transit: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/></svg>`,
+      deposit: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>`,
+      cloud: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`,
+      book: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`,
+      bag: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+      play: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>`,
+      wrench: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`
+    };
+
     const cardsData = [
       {
         id: "nova",
         brand: "Nova Bank",
         tier: "Prototype Debit",
         number: "•••• •••• •••• 4821",
+        last4: "4821",
         balance: "$1,240.50",
         theme: "card--nova",
+        frozen: false,
         transactions: [
-          { title: "Cornerstone Coffee", meta: "Today, 9:14 AM", amount: "-$4.75" },
-          { title: "Metro Transit", meta: "Yesterday", amount: "-$2.90" },
-          { title: "Mock Deposit", meta: "Dec 10", amount: "+$500.00" }
+          { title: "Cornerstone Coffee", meta: "Today, 9:14 AM", amount: "-$4.75", icon: "coffee", color: "rgba(251, 191, 36, 0.16)", fg: "#fbbf24" },
+          { title: "Metro Transit", meta: "Yesterday", amount: "-$2.90", icon: "transit", color: "rgba(96, 165, 250, 0.16)", fg: "#60a5fa" },
+          { title: "Mock Deposit", meta: "Dec 10", amount: "+$500.00", icon: "deposit", color: "rgba(52, 211, 153, 0.16)", fg: "#34d399" }
         ]
       },
       {
@@ -371,11 +619,13 @@
         brand: "Obsidian",
         tier: "Metal Reserve",
         number: "•••• •••• •••• 9014",
+        last4: "9014",
         balance: "$3,480.00",
         theme: "card--obsidian",
+        frozen: false,
         transactions: [
-          { title: "Cloud Hosting", meta: "Today, 11:02 AM", amount: "-$24.00" },
-          { title: "Bookstore", meta: "Dec 11", amount: "-$32.50" }
+          { title: "Cloud Hosting", meta: "Today, 11:02 AM", amount: "-$24.00", icon: "cloud", color: "rgba(129, 140, 248, 0.16)", fg: "#818cf8" },
+          { title: "Bookstore", meta: "Dec 11", amount: "-$32.50", icon: "book", color: "rgba(244, 114, 182, 0.16)", fg: "#f472b6" }
         ]
       },
       {
@@ -383,11 +633,13 @@
         brand: "Aurora Pay",
         tier: "Travel Card",
         number: "•••• •••• •••• 3319",
+        last4: "3319",
         balance: "$890.25",
         theme: "card--aurora",
+        frozen: false,
         transactions: [
-          { title: "City Bakery", meta: "Dec 12", amount: "-$12.40" },
-          { title: "Grocery Market", meta: "Dec 9", amount: "-$64.18" }
+          { title: "City Bakery", meta: "Dec 12", amount: "-$12.40", icon: "coffee", color: "rgba(45, 212, 191, 0.16)", fg: "#2dd4bf" },
+          { title: "Grocery Market", meta: "Dec 9", amount: "-$64.18", icon: "bag", color: "rgba(56, 189, 248, 0.16)", fg: "#38bdf8" }
         ]
       },
       {
@@ -395,11 +647,13 @@
         brand: "Solaris",
         tier: "Rewards Plus",
         number: "•••• •••• •••• 7742",
+        last4: "7742",
         balance: "$615.00",
         theme: "card--solaris",
+        frozen: false,
         transactions: [
-          { title: "Streaming Service", meta: "Dec 8", amount: "-$15.99" },
-          { title: "Hardware Store", meta: "Dec 5", amount: "-$48.20" }
+          { title: "Streaming Service", meta: "Dec 8", amount: "-$15.99", icon: "play", color: "rgba(244, 114, 182, 0.16)", fg: "#f472b6" },
+          { title: "Hardware Store", meta: "Dec 5", amount: "-$48.20", icon: "wrench", color: "rgba(251, 146, 60, 0.16)", fg: "#fb923c" }
         ]
       }
     ];
@@ -410,14 +664,32 @@
     const txList = document.getElementById("txList");
     const closeDetailsBtn = document.getElementById("closeDetailsBtn");
     const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const freezeBtn = document.getElementById("freezeBtn");
+    const freezeBtnLabel = document.getElementById("freezeBtnLabel");
+    const copyLast4Btn = document.getElementById("copyLast4Btn");
     const hintText = document.getElementById("hintText");
+    const toastEl = document.getElementById("toast");
 
     let selectedId = null;
+    let toastTimer = null;
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("visible");
+      }, 3200);
+    }
+
+    function getSelectedCard() {
+      return cardsData.find((c) => c.id === selectedId) || null;
+    }
 
     function renderCards() {
       stackContainer.innerHTML = "";
-      const cardHeight = 210;
-      const stackOffset = 56;
+      const cardHeight = 214;
+      const stackOffset = 58;
 
       if (selectedId === null) {
         stackContainer.style.height = `${cardHeight + (cardsData.length - 1) * stackOffset}px`;
@@ -430,7 +702,7 @@
 
       cardsData.forEach((card, index) => {
         const el = document.createElement("div");
-        el.className = `card ${card.theme}`;
+        el.className = `card ${card.theme}${card.frozen ? " is-frozen" : ""}`;
 
         const isSelected = card.id === selectedId;
         if (selectedId === null) {
@@ -442,17 +714,21 @@
           el.style.zIndex = 20;
           el.style.opacity = "1";
         } else {
-          el.style.transform = `translateY(${cardHeight + 40}px) scale(0.94)`;
+          el.style.transform = `translateY(${cardHeight + 44}px) scale(0.94)`;
           el.style.zIndex = index + 1;
           el.style.opacity = "0";
           el.style.pointerEvents = "none";
         }
 
         el.innerHTML = `
+          <span class="frozen-pill">Frozen</span>
           <div class="card-top">
-            <div>
-              <div class="brand-name">${card.brand}</div>
-              <div class="card-tier">${card.tier}</div>
+            <div class="brand-row">
+              <div class="brand-emblem">${brandEmblems[card.id] || ""}</div>
+              <div>
+                <div class="brand-name">${card.brand}</div>
+                <div class="card-tier">${card.tier}</div>
+              </div>
             </div>
             <svg class="contactless" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <path d="M8.5 16.5a5 5 0 0 1 0-9"/>
@@ -466,7 +742,7 @@
           <div class="card-bottom">
             <div class="card-number">${card.number}</div>
             <div class="card-balance-wrap">
-              <div class="card-balance-label">Demo Balance</div>
+              <div class="card-balance-label">Balance</div>
               <div class="card-balance">${card.balance}</div>
             </div>
           </div>
@@ -488,36 +764,78 @@
 
     function showDetails(card) {
       detailsTitle.textContent = `${card.brand} • Activity`;
+      freezeBtn.classList.toggle("active", card.frozen);
+      freezeBtnLabel.textContent = card.frozen ? "Unfreeze Card" : "Freeze Card";
+
       txList.innerHTML = card.transactions
-        .map(
-          (tx) => `
-          <div class="tx-item">
-            <div>
-              <div class="tx-title">${tx.title}</div>
-              <div class="tx-meta">${tx.meta}</div>
+        .map((tx) => {
+          const isPositive = tx.amount.startsWith("+");
+          return `
+            <div class="tx-item">
+              <div class="tx-left">
+                <div class="tx-icon" style="background:${tx.color}; color:${tx.fg};">
+                  ${txIcons[tx.icon] || ""}
+                </div>
+                <div>
+                  <div class="tx-title">${tx.title}</div>
+                  <div class="tx-meta">${tx.meta}</div>
+                </div>
+              </div>
+              <div class="tx-amount${isPositive ? " positive" : ""}">${tx.amount}</div>
             </div>
-            <div class="tx-amount">${tx.amount}</div>
-          </div>
-        `
-        )
+          `;
+        })
         .join("");
+
       detailsPanel.classList.add("visible");
     }
+
+    freezeBtn.addEventListener("click", () => {
+      const card = getSelectedCard();
+      if (!card) return;
+      card.frozen = !card.frozen;
+      showDetails(card);
+      renderCards();
+      showToast(card.frozen ? `${card.brand} marked as frozen` : `${card.brand} unfrozen`);
+    });
+
+    copyLast4Btn.addEventListener("click", async () => {
+      const card = getSelectedCard();
+      if (!card) return;
+      try {
+        await navigator.clipboard.writeText(card.last4);
+        showToast(`Copied last 4 digits: ${card.last4}`);
+      } catch {
+        showToast(`Last 4 digits: ${card.last4}`);
+      }
+    });
 
     closeDetailsBtn.addEventListener("click", () => {
       selectedId = null;
       renderCards();
     });
 
+    function isIosDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    }
+
     fullscreenBtn.addEventListener("click", async () => {
+      if (isIosDevice() && !window.navigator.standalone) {
+        showToast("On iPhone: tap Share \u2192 Add to Home Screen for fullscreen");
+        return;
+      }
+
       try {
-        if (!document.fullscreenElement) {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
           await document.documentElement.requestFullscreen();
-        } else {
+        } else if (document.fullscreenElement && document.exitFullscreen) {
           await document.exitFullscreen();
+        } else {
+          showToast("On iPhone: tap Share \u2192 Add to Home Screen for fullscreen");
         }
-      } catch (err) {
-        console.warn("Fullscreen request failed:", err);
+      } catch {
+        showToast("On iPhone: tap Share \u2192 Add to Home Screen for fullscreen");
       }
     });
 
